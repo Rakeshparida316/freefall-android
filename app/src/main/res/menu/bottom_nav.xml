@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_agent"
+        android:icon="@android:drawable/ic_btn_speak_now"
+        android:title="@string/nav_agent" />
+    <item
+        android:id="@+id/nav_connect"
+        android:icon="@android:drawable/ic_menu_manage"
+        android:title="@string/nav_connect" />
+    <item
+        android:id="@+id/nav_activity"
+        android:icon="@android:drawable/ic_menu_recent_history"
+        android:title="@string/nav_activity" />
+</menu>

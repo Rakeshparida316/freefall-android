@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Freefall</string>
+    <string name="accessibility_service_label">Freefall Screen Agent</string>
+    <string name="accessibility_service_description">Lets Freefall read visible UI elements (password fields are always redacted) and perform taps, swipes, and text input when you ask.</string>
+    <string name="nav_agent">Agent</string>
+    <string name="nav_connect">Connect</string>
+    <string name="nav_activity">Activity</string>
+</resources>
