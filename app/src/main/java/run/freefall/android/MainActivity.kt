@@ -1,16 +1,14 @@
 package run.freefall.android
 
 import android.Manifest
-import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,11 +21,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import run.freefall.android.databinding.ActivityMainBinding
 import run.freefall.android.protocol.AgentMode
-import run.freefall.android.protocol.EngineBackend
-import run.freefall.android.protocol.StandaloneProvider
 import run.freefall.android.services.FreefallAccessibilityService
 import run.freefall.android.services.OverlayHudService
-import run.freefall.android.services.ScreenCaptureService
 import run.freefall.android.ui.ActivityLogAdapter
 
 class MainActivity : AppCompatActivity() {
@@ -39,29 +34,16 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestMultiplePermissions()
     ) { refreshReadiness() }
 
-    private val mediaProjectionLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { res ->
-        if (res.resultCode == Activity.RESULT_OK && res.data != null) {
-            val svc = Intent(this, ScreenCaptureService::class.java).apply {
-                putExtra(ScreenCaptureService.EXTRA_RESULT_CODE, res.resultCode)
-                putExtra(ScreenCaptureService.EXTRA_RESULT_DATA, res.data)
-                putExtra(ScreenCaptureService.EXTRA_MAX_WIDTH, coordinator.state.value.maxWidth)
-            }
-            ContextCompat.startForegroundService(this, svc)
-        } else {
-            Toast.makeText(this, "Screen capture cancelled", Toast.LENGTH_SHORT).show()
-        }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Prevent screenshots/screen recording of Freefall's own window
+        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         setupTabs()
         setupAgentControls()
-        setupConnectControls()
+        setupShieldControls()
         setupActivityTab()
         observeState()
     }
@@ -74,7 +56,7 @@ class MainActivity : AppCompatActivity() {
     private fun setupTabs() {
         binding.bottomNav.setOnItemSelectedListener { item ->
             binding.tabAgent.visibility = if (item.itemId == R.id.nav_agent) View.VISIBLE else View.GONE
-            binding.tabConnect.visibility = if (item.itemId == R.id.nav_connect) View.VISIBLE else View.GONE
+            binding.tabShield.visibility = if (item.itemId == R.id.nav_shield) View.VISIBLE else View.GONE
             binding.tabActivity.visibility = if (item.itemId == R.id.nav_activity) View.VISIBLE else View.GONE
             true
         }
@@ -123,15 +105,6 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
 
-        binding.btnPermScreen.setOnClickListener {
-            if (ScreenCaptureService.active.value) {
-                ScreenCaptureService.stop(this)
-            } else {
-                val mgr = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-                mediaProjectionLauncher.launch(mgr.createScreenCaptureIntent())
-            }
-        }
-
         binding.btnPermOverlay.setOnClickListener {
             if (!Settings.canDrawOverlays(this)) {
                 val intent = Intent(
@@ -156,67 +129,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupConnectControls() {
-        val initial = coordinator.state.value
-        binding.edtModel.setText(initial.model)
-        binding.edtBrainUrl.setText(initial.brainUrl)
-        binding.sliderMaxWidth.value = initial.maxWidth.toFloat()
-        binding.txtMaxWidthLabel.text = "Screenshot max width: ${initial.maxWidth} px"
-        binding.switchSpeak.isChecked = initial.speakResponses
-        syncProviderChip(initial.provider)
-        syncBackendToggle(initial.backend)
-
-        binding.toggleBackend.addOnButtonCheckedListener { _, checkedId, isChecked ->
-            if (!isChecked) return@addOnButtonCheckedListener
-            val backend = if (checkedId == R.id.btnBackendBrain) EngineBackend.BRAIN_WS else EngineBackend.STANDALONE
-            coordinator.setBackend(backend)
-        }
-
-        binding.chipGroupProvider.setOnCheckedStateChangeListener { _, checkedIds ->
-            val provider = when (checkedIds.firstOrNull()) {
-                R.id.chipProvGemini -> StandaloneProvider.GEMINI
-                R.id.chipProvOpenAi -> StandaloneProvider.OPENAI
-                R.id.chipProvOpenRouter -> StandaloneProvider.OPENROUTER
-                else -> StandaloneProvider.DEMO
-            }
-            coordinator.setProvider(provider)
-            binding.edtModel.setText(provider.defaultModel)
-            binding.edtApiKey.setText(coordinator.settings.getApiKey(provider))
-            binding.tilApiKey.visibility = if (provider.requiresKey) View.VISIBLE else View.GONE
-            binding.txtProviderDisclosure.text = provider.disclosure
-        }
-
-        binding.btnSaveStandalone.setOnClickListener {
-            val prov = coordinator.state.value.provider
-            val model = binding.edtModel.text?.toString().orEmpty()
-            val key = binding.edtApiKey.text?.toString().orEmpty()
-            coordinator.setModel(model)
-            if (prov.requiresKey && key.isNotBlank()) {
-                coordinator.settings.setApiKey(prov, key)
-                coordinator.settings.setPrivacyAcceptedFor(prov, true)
-            }
-            Toast.makeText(this, "Saved ${prov.label} settings", Toast.LENGTH_SHORT).show()
-        }
-
-        binding.btnBrainConnect.setOnClickListener {
-            val url = binding.edtBrainUrl.text?.toString().orEmpty()
-            coordinator.setBrainUrl(url)
-            coordinator.setBackend(EngineBackend.BRAIN_WS)
-            coordinator.connectBrain()
-        }
-
-        binding.btnBrainDisconnect.setOnClickListener {
-            coordinator.disconnectBrain()
-        }
-
+    private fun setupShieldControls() {
+        binding.switchSpeak.isChecked = coordinator.state.value.speakResponses
         binding.switchSpeak.setOnCheckedChangeListener { _, isChecked ->
             coordinator.setSpeakResponses(isChecked)
         }
-
-        binding.sliderMaxWidth.addOnChangeListener { _, value, fromUser ->
-            val w = value.toInt()
-            binding.txtMaxWidthLabel.text = "Screenshot max width: $w px"
-            if (fromUser) coordinator.setMaxWidth(w)
+        binding.btnRevokeAll.setOnClickListener {
+            coordinator.resetAllData()
+            Toast.makeText(this, "All local settings and logs cleared", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -225,13 +145,6 @@ class MainActivity : AppCompatActivity() {
         binding.recyclerLogs.layoutManager = LinearLayoutManager(this)
         binding.recyclerLogs.adapter = logAdapter
         binding.btnClearLogs.setOnClickListener { coordinator.clearLogs() }
-        binding.btnRevokeAll.setOnClickListener {
-            coordinator.settings.clearAllKeysAndConsent()
-            coordinator.setDriveConsent(false)
-            coordinator.setMode(AgentMode.DRY_RUN)
-            binding.edtApiKey.setText("")
-            Toast.makeText(this, "Cleared all saved keys & consent", Toast.LENGTH_SHORT).show()
-        }
     }
 
     private fun observeState() {
@@ -239,32 +152,21 @@ class MainActivity : AppCompatActivity() {
             combine(
                 coordinator.state,
                 FreefallAccessibilityService.connected,
-                ScreenCaptureService.active,
                 OverlayHudService.active
-            ) { s, a11yOk, screenOk, hudOk ->
-                Triple(s, a11yOk to screenOk, hudOk)
-            }.collect { (s, pair, hudOk) ->
-                val (a11yOk, screenOk) = pair
-                val backendLabel = if (s.backend == EngineBackend.BRAIN_WS) {
-                    if (s.brainConnected) "Brain Live" else "Brain Off"
-                } else {
-                    s.provider.label
-                }
-                binding.txtHeaderSubtitle.text = "${s.backend.label} • $backendLabel • ${s.mode.label}"
+            ) { s, a11yOk, hudOk ->
+                Triple(s, a11yOk, hudOk)
+            }.collect { (s, a11yOk, hudOk) ->
+                binding.txtHeaderSubtitle.text = "No Internet • Hardened • ${s.mode.label}"
                 binding.txtAgentReply.text = s.lastSay
                 binding.txtModeHint.text = s.mode.description
-                binding.txtBrainStatus.text = s.brainStatus
 
-                binding.btnTalk.text = if (s.listening) "Listening... Tap to Stop" else "Tap to Talk"
+                binding.btnTalk.text = if (s.listening) "Listening... Stop" else "Offline Talk"
                 binding.txtTranscript.visibility = if (s.partialTranscript.isNotBlank()) View.VISIBLE else View.GONE
                 binding.txtTranscript.text = s.partialTranscript
 
                 val confirm = s.pendingConfirm
                 binding.cardConfirm.visibility = if (confirm != null) View.VISIBLE else View.GONE
                 if (confirm != null) binding.txtConfirmSummary.text = confirm.request.summary
-
-                binding.cardStandalone.visibility = if (s.backend == EngineBackend.STANDALONE) View.VISIBLE else View.GONE
-                binding.cardBrainWs.visibility = if (s.backend == EngineBackend.BRAIN_WS) View.VISIBLE else View.GONE
 
                 val targetModeChip = when (s.mode) {
                     AgentMode.DRY_RUN -> R.id.chipDryRun
@@ -277,9 +179,10 @@ class MainActivity : AppCompatActivity() {
                 }
 
                 updatePermButton(binding.btnPermAccessibility, "Accessibility", a11yOk)
-                updatePermButton(binding.btnPermScreen, "Screen Capture", screenOk)
                 updatePermButton(binding.btnPermOverlay, "Floating HUD", hudOk)
-                updatePermButton(binding.btnPermMic, "Microphone", hasMicPermission())
+                val micOk = hasMicPermission()
+                binding.btnPermMic.text = "Microphone (on-device voice only) — ${if (micOk) "Ready" else "Off"}"
+                binding.btnPermMic.strokeColor = ContextCompat.getColorStateList(this@MainActivity, if (micOk) R.color.ff_ok else R.color.ff_border)
 
                 logAdapter.submit(s.logs)
             }
@@ -288,9 +191,10 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshReadiness() {
         updatePermButton(binding.btnPermAccessibility, "Accessibility", FreefallAccessibilityService.connected.value)
-        updatePermButton(binding.btnPermScreen, "Screen Capture", ScreenCaptureService.active.value)
         updatePermButton(binding.btnPermOverlay, "Floating HUD", OverlayHudService.active.value)
-        updatePermButton(binding.btnPermMic, "Microphone", hasMicPermission())
+        val micOk = hasMicPermission()
+        binding.btnPermMic.text = "Microphone (on-device voice only) — ${if (micOk) "Ready" else "Off"}"
+        binding.btnPermMic.strokeColor = ContextCompat.getColorStateList(this, if (micOk) R.color.ff_ok else R.color.ff_border)
     }
 
     private fun updatePermButton(btn: com.google.android.material.button.MaterialButton, name: String, ok: Boolean) {
@@ -309,7 +213,7 @@ class MainActivity : AppCompatActivity() {
     private fun showDriveConsentDialog() {
         AlertDialog.Builder(this)
             .setTitle("Enable Drive Mode?")
-            .setMessage("Drive mode allows Freefall to tap, swipe, and type on your screen. Sensitive actions (send, delete, pay) still ask for confirmation. You can tap STOP anytime.")
+            .setMessage("Drive mode lets Freefall tap, swipe, and type inside non-sensitive apps only. Banking, UPI, wallet, and password-manager apps are always blocked, and sensitive actions still ask first.")
             .setPositiveButton("Allow Drive") { _, _ ->
                 coordinator.setDriveConsent(true)
                 coordinator.setMode(AgentMode.DRIVE)
@@ -318,24 +222,6 @@ class MainActivity : AppCompatActivity() {
                 binding.chipGroupMode.check(R.id.chipDryRun)
             }
             .show()
-    }
-
-    private fun syncProviderChip(provider: StandaloneProvider) {
-        val id = when (provider) {
-            StandaloneProvider.DEMO -> R.id.chipProvDemo
-            StandaloneProvider.GEMINI -> R.id.chipProvGemini
-            StandaloneProvider.OPENAI -> R.id.chipProvOpenAi
-            StandaloneProvider.OPENROUTER -> R.id.chipProvOpenRouter
-        }
-        binding.chipGroupProvider.check(id)
-        binding.tilApiKey.visibility = if (provider.requiresKey) View.VISIBLE else View.GONE
-        binding.edtApiKey.setText(coordinator.settings.getApiKey(provider))
-        binding.txtProviderDisclosure.text = provider.disclosure
-    }
-
-    private fun syncBackendToggle(backend: EngineBackend) {
-        val id = if (backend == EngineBackend.BRAIN_WS) R.id.btnBackendBrain else R.id.btnBackendStandalone
-        binding.toggleBackend.check(id)
     }
 
     private fun hasMicPermission(): Boolean =

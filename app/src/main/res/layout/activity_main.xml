@@ -33,7 +33,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Freefall"
+                android:text="Freefall Offline"
                 android:textColor="@color/ff_text_primary"
                 android:textSize="19sp"
                 android:textStyle="bold" />
@@ -42,8 +42,8 @@
                 android:id="@+id/txtHeaderSubtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="On-Phone • Demo • Dry-run"
-                android:textColor="@color/ff_text_secondary"
+                android:text="No Internet • Hardened • Dry-run"
+                android:textColor="@color/ff_ok"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -163,7 +163,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="AGENT REPLY"
+                            android:text="OFFLINE AGENT"
                             android:textColor="@color/ff_accent"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -174,7 +174,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:lineSpacingExtra="2dp"
-                            android:text="Ready. Try the offline Demo or speak a command."
+                            android:text="Offline Privacy Build ready. Zero network permissions, zero data leaves your phone."
                             android:textColor="@color/ff_text_primary"
                             android:textSize="15sp" />
 
@@ -199,7 +199,7 @@
                                 android:layout_height="48dp"
                                 android:layout_marginEnd="6dp"
                                 android:layout_weight="1"
-                                android:text="Tap to Talk"
+                                android:text="Offline Talk"
                                 android:textStyle="bold"
                                 app:backgroundTint="@color/ff_accent"
                                 app:cornerRadius="14dp"
@@ -230,7 +230,7 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:hint="Type a command (e.g. scroll down, open Settings)"
+                                android:hint="Type command (scroll down, back, open Settings)"
                                 app:boxBackgroundColor="@color/ff_surface_alt"
                                 app:boxCornerRadiusBottomEnd="12dp"
                                 app:boxCornerRadiusBottomStart="12dp"
@@ -257,7 +257,7 @@
                                 android:layout_marginStart="8dp"
                                 android:minWidth="0dp"
                                 android:paddingHorizontal="16dp"
-                                android:text="Send"
+                                android:text="Run"
                                 android:textColor="@color/ff_text_primary"
                                 app:backgroundTint="@color/ff_accent_soft"
                                 app:cornerRadius="12dp" />
@@ -291,8 +291,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            app:singleSelection="true"
-                            app:selectionRequired="true">
+                            app:selectionRequired="true"
+                            app:singleSelection="true">
 
                             <com.google.android.material.chip.Chip
                                 android:id="@+id/chipDryRun"
@@ -329,13 +329,13 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:text="Plans and previews actions on screen without touching anything."
+                            android:text="Plans and highlights on screen without touching anything."
                             android:textColor="@color/ff_text_secondary"
                             android:textSize="12sp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Readiness checklist -->
+                <!-- Minimal local permissions -->
                 <com.google.android.material.card.MaterialCardView
                     style="@style/FreefallCard"
                     android:layout_width="match_parent"
@@ -350,7 +350,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="PERMISSIONS &amp; SERVICES"
+                            android:text="OPTIONAL LOCAL PERMISSIONS"
                             android:textColor="@color/ff_text_secondary"
                             android:textSize="11sp"
                             android:textStyle="bold" />
@@ -377,33 +377,11 @@
                                 app:strokeColor="@color/ff_border" />
 
                             <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnPermScreen"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:layout_weight="1"
-                                android:minHeight="48dp"
-                                android:text="Screen Capture\nOff"
-                                android:textAllCaps="false"
-                                android:textColor="@color/ff_text_primary"
-                                android:textSize="12sp"
-                                app:cornerRadius="12dp"
-                                app:strokeColor="@color/ff_border" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:orientation="horizontal">
-
-                            <com.google.android.material.button.MaterialButton
                                 android:id="@+id/btnPermOverlay"
                                 style="@style/Widget.Material3.Button.OutlinedButton"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginEnd="6dp"
+                                android:layout_marginStart="6dp"
                                 android:layout_weight="1"
                                 android:minHeight="48dp"
                                 android:text="Floating HUD\nOff"
@@ -412,30 +390,29 @@
                                 android:textSize="12sp"
                                 app:cornerRadius="12dp"
                                 app:strokeColor="@color/ff_border" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnPermMic"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="6dp"
-                                android:layout_weight="1"
-                                android:minHeight="48dp"
-                                android:text="Microphone\nOff"
-                                android:textAllCaps="false"
-                                android:textColor="@color/ff_text_primary"
-                                android:textSize="12sp"
-                                app:cornerRadius="12dp"
-                                app:strokeColor="@color/ff_border" />
                         </LinearLayout>
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnPermMic"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:minHeight="46dp"
+                            android:text="Microphone (on-device voice only) — Off"
+                            android:textAllCaps="false"
+                            android:textColor="@color/ff_text_primary"
+                            android:textSize="12sp"
+                            app:cornerRadius="12dp"
+                            app:strokeColor="@color/ff_border" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
         </ScrollView>
 
-        <!-- CONNECT TAB -->
+        <!-- PRIVACY SHIELD TAB -->
         <ScrollView
-            android:id="@+id/tabConnect"
+            android:id="@+id/tabShield"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:fillViewport="true"
@@ -452,7 +429,8 @@
                     style="@style/FreefallCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp">
+                    android:layout_marginBottom="12dp"
+                    app:strokeColor="@color/ff_ok">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -463,246 +441,22 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="ENGINE BACKEND"
-                            android:textColor="@color/ff_text_secondary"
-                            android:textSize="11sp"
+                            android:text="PRIVACY SHIELD ACTIVE"
+                            android:textColor="@color/ff_ok"
+                            android:textSize="12sp"
                             android:textStyle="bold" />
-
-                        <com.google.android.material.button.MaterialButtonToggleGroup
-                            android:id="@+id/toggleBackend"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            app:selectionRequired="true"
-                            app:singleSelection="true">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnBackendStandalone"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="On-Phone" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnBackendBrain"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:text="Brain WS (v1)" />
-                        </com.google.android.material.button.MaterialButtonToggleGroup>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Standalone provider card -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardStandalone"
-                    style="@style/FreefallCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
 
                         <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="ON-PHONE MODEL PROVIDER"
-                            android:textColor="@color/ff_text_secondary"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-
-                        <com.google.android.material.chip.ChipGroup
-                            android:id="@+id/chipGroupProvider"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            app:selectionRequired="true"
-                            app:singleSelection="true">
-
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipProvDemo"
-                                style="@style/Widget.Material3.Chip.Filter"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:checked="true"
-                                android:text="Demo" />
-
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipProvGemini"
-                                style="@style/Widget.Material3.Chip.Filter"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Gemini" />
-
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipProvOpenAi"
-                                style="@style/Widget.Material3.Chip.Filter"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="OpenAI" />
-
-                            <com.google.android.material.chip.Chip
-                                android:id="@+id/chipProvOpenRouter"
-                                style="@style/Widget.Material3.Chip.Filter"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="OpenRouter" />
-                        </com.google.android.material.chip.ChipGroup>
-
-                        <TextView
-                            android:id="@+id/txtProviderDisclosure"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:text="Nothing leaves your phone. Scripted dry-run inspects your UI tree locally."
-                            android:textColor="@color/ff_text_secondary"
-                            android:textSize="12sp" />
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:hint="Model ID"
-                            app:boxBackgroundColor="@color/ff_surface_alt"
-                            app:boxStrokeColor="@color/ff_border">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/edtModel"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="textNoSuggestions"
-                                android:textColor="@color/ff_text_primary"
-                                android:textSize="14sp" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            android:id="@+id/tilApiKey"
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:hint="API Key (stored encrypted in Android Keystore)"
-                            app:boxBackgroundColor="@color/ff_surface_alt"
-                            app:boxStrokeColor="@color/ff_border"
-                            app:endIconMode="password_toggle">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/edtApiKey"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="textPassword"
-                                android:textColor="@color/ff_text_primary"
-                                android:textSize="14sp" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnSaveStandalone"
-                            android:layout_width="match_parent"
-                            android:layout_height="46dp"
-                            android:layout_marginTop="12dp"
-                            android:text="Save Provider Settings"
-                            app:backgroundTint="@color/ff_accent"
-                            app:cornerRadius="12dp" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <!-- Brain WS card -->
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardBrainWs"
-                    style="@style/FreefallCard"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="12dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical"
-                        android:padding="16dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="FREEFALL BRAIN WEBSOCKET (v1)"
-                            android:textColor="@color/ff_text_secondary"
-                            android:textSize="11sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/txtBrainStatus"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:text="Disconnected"
+                            android:lineSpacingExtra="4dp"
+                            android:text="✓ INTERNET permission: REMOVED (OS-enforced offline)\n✓ Screen Capture (MediaProjection): REMOVED\n✓ Cloud AI (Gemini / OpenAI / OpenRouter): REMOVED\n✓ WebSocket Brain streaming: REMOVED\n✓ QUERY_ALL_PACKAGES permission: REMOVED\n✓ Cloud backup &amp; device transfer: DISABLED\n✓ Cleartext HTTP/WS traffic: BLOCKED\n✓ FLAG_SECURE on Freefall window: ACTIVE\n✓ Banking, UPI, wallet &amp; password-manager blocker: ACTIVE\n✓ Redaction (OTP, card, CVV, PIN, UPI, PAN, Aadhaar, SSN, secrets): ACTIVE"
                             android:textColor="@color/ff_text_primary"
                             android:textSize="13sp" />
-
-                        <com.google.android.material.textfield.TextInputLayout
-                            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:hint="Brain URL (e.g. ws://192.168.1.50:8765/v1/session)"
-                            app:boxBackgroundColor="@color/ff_surface_alt"
-                            app:boxStrokeColor="@color/ff_border">
-
-                            <com.google.android.material.textfield.TextInputEditText
-                                android:id="@+id/edtBrainUrl"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:inputType="textUri"
-                                android:textColor="@color/ff_text_primary"
-                                android:textSize="14sp" />
-                        </com.google.android.material.textfield.TextInputLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:orientation="horizontal">
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnBrainConnect"
-                                android:layout_width="0dp"
-                                android:layout_height="46dp"
-                                android:layout_marginEnd="6dp"
-                                android:layout_weight="1"
-                                android:text="Connect"
-                                app:backgroundTint="@color/ff_accent"
-                                app:cornerRadius="12dp" />
-
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btnBrainDisconnect"
-                                style="@style/Widget.Material3.Button.OutlinedButton"
-                                android:layout_width="0dp"
-                                android:layout_height="46dp"
-                                android:layout_marginStart="6dp"
-                                android:layout_weight="1"
-                                android:text="Disconnect"
-                                android:textColor="@color/ff_text_primary"
-                                app:cornerRadius="12dp"
-                                app:strokeColor="@color/ff_border" />
-                        </LinearLayout>
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:text="Run on your PC/Mac/Termux:\nfreefall brain --provider fake:demo --decider local\n(Forward or bind to LAN port 8765 for ws://&lt;ip&gt;:8765/v1/session)"
-                            android:textColor="@color/ff_text_secondary"
-                            android:textSize="11sp"
-                            android:fontFamily="monospace" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Options card -->
                 <com.google.android.material.card.MaterialCardView
                     style="@style/FreefallCard"
                     android:layout_width="match_parent"
@@ -719,26 +473,19 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:checked="true"
-                            android:text="Speak agent replies (TTS)"
+                            android:text="Speak replies with device TTS"
                             android:textColor="@color/ff_text_primary" />
 
-                        <TextView
-                            android:id="@+id/txtMaxWidthLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:text="Screenshot max width: 1080 px"
-                            android:textColor="@color/ff_text_secondary"
-                            android:textSize="12sp" />
-
-                        <com.google.android.material.slider.Slider
-                            android:id="@+id/sliderMaxWidth"
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRevokeAll"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:stepSize="160"
-                            android:value="1080"
-                            android:valueFrom="440"
-                            android:valueTo="1720" />
+                            android:layout_height="44dp"
+                            android:layout_marginTop="12dp"
+                            android:text="Clear All Local Settings &amp; Logs"
+                            android:textColor="@color/ff_danger"
+                            app:cornerRadius="12dp"
+                            app:strokeColor="@color/ff_danger_soft" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
@@ -753,48 +500,6 @@
             android:paddingHorizontal="16dp"
             android:visibility="gone">
 
-            <com.google.android.material.card.MaterialCardView
-                style="@style/FreefallCard"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="14dp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="PRIVACY &amp; SAFETY"
-                        android:textColor="@color/ff_ok"
-                        android:textSize="11sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:text="Password fields are always hidden before leaving the Accessibility tree. Dry-run is default; Drive requires your explicit approval."
-                        android:textColor="@color/ff_text_secondary"
-                        android:textSize="12sp" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnRevokeAll"
-                        style="@style/Widget.Material3.Button.OutlinedButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="38dp"
-                        android:layout_marginTop="10dp"
-                        android:text="Clear Keys &amp; Consent"
-                        android:textColor="@color/ff_danger"
-                        android:textSize="12sp"
-                        app:cornerRadius="10dp"
-                        app:strokeColor="@color/ff_danger_soft" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -806,7 +511,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="ACTIVITY LOG"
+                    android:text="LOCAL REDACTED LOG"
                     android:textColor="@color/ff_text_secondary"
                     android:textSize="11sp"
                     android:textStyle="bold" />

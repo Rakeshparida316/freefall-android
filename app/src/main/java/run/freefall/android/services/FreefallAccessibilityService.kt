@@ -12,12 +12,22 @@ import android.view.accessibility.AccessibilityNodeInfo
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
+import run.freefall.android.agent.PrivacyGuard
 import run.freefall.android.protocol.AXElement
 import kotlin.coroutines.resume
 
+data class UiSnapshot(
+    val elements: List<AXElement>,
+    val byId: Map<Int, AXElement>,
+    val blockedReason: String? = null
+)
+
 /**
- * Reads the live Android UI tree (strictly redacting password fields) and executes
- * Accessibility element actions (#N), touch gestures, global actions, and app launches.
+ * Hardened AccessibilityService:
+ * - Refuses to read or act inside financial, banking, UPI/payment, crypto, authenticator,
+ *   and password-manager apps.
+ * - Redacts password fields (`isPassword`) and sensitive patterns (OTP/card/UPI/PAN/Aadhaar/secrets).
+ * - Never sends any data off-device (INTERNET permission is removed from the app).
  */
 class FreefallAccessibilityService : AccessibilityService() {
 
@@ -34,7 +44,9 @@ class FreefallAccessibilityService : AccessibilityService() {
         val pkg = event?.packageName?.toString()
         if (!pkg.isNullOrBlank()) {
             lastPackage = pkg
-            _frontmostApp.value = resolveAppLabel(pkg)
+            val blocked = PrivacyGuard.isBlockedPackage(pkg)
+            _blockedAppActive.value = blocked
+            _frontmostApp.value = if (blocked) "Protected app" else resolveAppLabel(pkg)
         }
     }
 
@@ -60,9 +72,19 @@ class FreefallAccessibilityService : AccessibilityService() {
         elementNodes.clear()
     }
 
+    private fun currentPackage(): String? =
+        rootInActiveWindow?.packageName?.toString() ?: lastPackage
+
+    private fun isCurrentAppBlocked(): Boolean {
+        val pkg = currentPackage()
+        val blocked = PrivacyGuard.isBlockedPackage(pkg)
+        _blockedAppActive.value = blocked
+        return blocked
+    }
+
     fun frontmostAppName(): String? {
-        val pkg = rootInActiveWindow?.packageName?.toString() ?: lastPackage ?: return null
-        return resolveAppLabel(pkg)
+        val pkg = currentPackage() ?: return null
+        return if (PrivacyGuard.isBlockedPackage(pkg)) "Protected app" else resolveAppLabel(pkg)
     }
 
     private fun resolveAppLabel(pkg: String): String = runCatching {
@@ -70,9 +92,20 @@ class FreefallAccessibilityService : AccessibilityService() {
         packageManager.getApplicationLabel(info).toString()
     }.getOrDefault(pkg)
 
-    fun snapshotElements(maxCount: Int = 120): Pair<List<AXElement>, Map<Int, AXElement>> {
+    fun snapshotElements(maxCount: Int = 120): UiSnapshot {
         clearNodeCache()
-        val root = rootInActiveWindow ?: return emptyList<AXElement>() to emptyMap()
+        val root = rootInActiveWindow ?: return UiSnapshot(emptyList(), emptyMap())
+        val pkg = root.packageName?.toString()
+        if (PrivacyGuard.isBlockedPackage(pkg)) {
+            _blockedAppActive.value = true
+            return UiSnapshot(
+                elements = emptyList(),
+                byId = emptyMap(),
+                blockedReason = "Protected financial or password app is open"
+            )
+        }
+        _blockedAppActive.value = false
+
         val list = mutableListOf<AXElement>()
         val byId = mutableMapOf<Int, AXElement>()
         var nextId = 1
@@ -82,9 +115,12 @@ class FreefallAccessibilityService : AccessibilityService() {
             val bounds = Rect()
             node.getBoundsInScreen(bounds)
             val isPassword = node.isPassword
-            val text = if (isPassword) null else node.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
-            val desc = if (isPassword) null else node.contentDescription?.toString()?.trim()?.takeIf { it.isNotEmpty() }
-            val hint = if (isPassword) null else node.hintText?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val rawText = if (isPassword) null else node.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val rawDesc = if (isPassword) null else node.contentDescription?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val rawHint = if (isPassword) null else node.hintText?.toString()?.trim()?.takeIf { it.isNotEmpty() }
+            val text = rawText?.let { PrivacyGuard.redact(it) }
+            val desc = rawDesc?.let { PrivacyGuard.redact(it) }
+            val hint = rawHint?.let { PrivacyGuard.redact(it) }
             val viewId = node.viewIdResourceName?.takeIf { it.isNotBlank() }
 
             val meaningful = node.isVisibleToUser && bounds.width() > 0 && bounds.height() > 0 && (
@@ -112,7 +148,9 @@ class FreefallAccessibilityService : AccessibilityService() {
                 )
                 list.add(el)
                 byId[n] = el
-                elementNodes[n] = node
+                if (!isPassword) {
+                    elementNodes[n] = node
+                }
             }
 
             if (isPassword) return // Never inspect descendants of password fields
@@ -124,7 +162,7 @@ class FreefallAccessibilityService : AccessibilityService() {
         }
 
         walk(root, 0)
-        return list to byId
+        return UiSnapshot(list, byId)
     }
 
     private fun classifyRole(node: AccessibilityNodeInfo): String {
@@ -143,12 +181,14 @@ class FreefallAccessibilityService : AccessibilityService() {
     }
 
     suspend fun tap(x: Float, y: Float, durationMs: Long = 80L): Boolean {
+        if (isCurrentAppBlocked()) return false
         val path = Path().apply { moveTo(x, y) }
         val stroke = GestureDescription.StrokeDescription(path, 0L, durationMs)
         return dispatch(GestureDescription.Builder().addStroke(stroke).build())
     }
 
     suspend fun doubleTap(x: Float, y: Float): Boolean {
+        if (isCurrentAppBlocked()) return false
         val ok1 = tap(x, y, 60L)
         if (!ok1) return false
         kotlinx.coroutines.delay(90L)
@@ -156,6 +196,7 @@ class FreefallAccessibilityService : AccessibilityService() {
     }
 
     suspend fun swipe(x1: Float, y1: Float, x2: Float, y2: Float, durationMs: Long = 280L): Boolean {
+        if (isCurrentAppBlocked()) return false
         val path = Path().apply {
             moveTo(x1, y1)
             lineTo(x2, y2)
@@ -183,7 +224,9 @@ class FreefallAccessibilityService : AccessibilityService() {
         }
 
     fun pressElement(n: Int): Boolean {
+        if (isCurrentAppBlocked()) return false
         val node = findNode(n) ?: return false
+        if (node.isPassword) return false
         if (node.isClickable) return node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
         var parent = node.parent
         var hops = 0
@@ -196,13 +239,17 @@ class FreefallAccessibilityService : AccessibilityService() {
     }
 
     fun focusElement(n: Int): Boolean {
+        if (isCurrentAppBlocked()) return false
         val node = findNode(n) ?: return false
+        if (node.isPassword) return false
         return node.performAction(AccessibilityNodeInfo.ACTION_FOCUS) ||
             node.performAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS)
     }
 
     fun typeIntoElement(n: Int, text: String): Boolean {
+        if (isCurrentAppBlocked()) return false
         val node = findNode(n) ?: return false
+        if (node.isPassword) return false
         val args = Bundle().apply {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
         }
@@ -210,8 +257,10 @@ class FreefallAccessibilityService : AccessibilityService() {
     }
 
     fun typeIntoFocused(text: String): Boolean {
+        if (isCurrentAppBlocked()) return false
         val root = rootInActiveWindow ?: return false
         val focused = root.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
+        if (focused.isPassword) return false
         val args = Bundle().apply {
             putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
         }
@@ -230,17 +279,16 @@ class FreefallAccessibilityService : AccessibilityService() {
     }
 
     fun openApp(target: String): Boolean {
+        if (PrivacyGuard.isBlockedPackage(target)) return false
         val pm = packageManager
-        // Exact package launch first
         pm.getLaunchIntentForPackage(target)?.let {
             it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(it)
             return true
         }
-        // Match by installed app label
         val needle = target.lowercase().trim()
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val apps = pm.queryIntentActivities(intent, PackageManager.MATCH_ALL)
+        val apps = pm.queryIntentActivities(intent, 0)
         val match = apps.firstOrNull {
             it.loadLabel(pm).toString().lowercase() == needle
         } ?: apps.firstOrNull {
@@ -248,6 +296,7 @@ class FreefallAccessibilityService : AccessibilityService() {
                 it.activityInfo.packageName.lowercase().contains(needle)
         } ?: return false
 
+        if (PrivacyGuard.isBlockedPackage(match.activityInfo.packageName)) return false
         val launch = pm.getLaunchIntentForPackage(match.activityInfo.packageName) ?: return false
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         startActivity(launch)
@@ -269,5 +318,8 @@ class FreefallAccessibilityService : AccessibilityService() {
 
         private val _frontmostApp = MutableStateFlow<String?>(null)
         val frontmostApp: StateFlow<String?> = _frontmostApp
+
+        private val _blockedAppActive = MutableStateFlow(false)
+        val blockedAppActive: StateFlow<Boolean> = _blockedAppActive
     }
 }

@@ -56,12 +56,14 @@ jobs:
         run: |
           gh release upload "${GITHUB_REF_NAME}" freefall-android-debug.apk SHA256SUMS.txt --clobber || \
           gh release create "${GITHUB_REF_NAME}" freefall-android-debug.apk SHA256SUMS.txt \
-            --title "Freefall Android ${GITHUB_REF_NAME}" \
-            --notes "Signed debug APK for Android (minSdk 26 / Android 8.0+, targetSdk 35).
+            --title "Freefall Offline Android ${GITHUB_REF_NAME} (Hardened)" \
+            --notes "Hardened, 100% offline debug APK (minSdk 26 / Android 8.0+, targetSdk 35). Zero data leaves your phone.
 
-          Includes:
-          - **Standalone On-Phone mode** (offline Demo + Gemini / OpenAI / OpenRouter with Android Keystore encryption)
-          - **Freefall Brain WebSocket v1 client** (\`ws://<host>:8765/v1/session\` + \`>BdI\` binary media framing)
-          - **Accessibility, MediaProjection screen capture, Voice I/O, and floating HUD overlay**
+          Security hardening:
+          - **Removed** \`INTERNET\`, \`ACCESS_NETWORK_STATE\`, \`QUERY_ALL_PACKAGES\`, and \`FOREGROUND_SERVICE_MEDIA_PROJECTION\` permissions
+          - **Removed** cloud AI code (Gemini/OpenAI/OpenRouter), WebSocket client (\`okhttp3\`), API key storage, and screen capture
+          - **Disabled** cloud backup & device transfer (\`allowBackup=false\` + \`data_extraction_rules.xml\`) and cleartext traffic
+          - **Enabled** \`FLAG_SECURE\` on Freefall's window and on-device-only speech recognition
+          - **Added \`PrivacyGuard\`**: blocks banking, UPI, wallet, crypto, authenticator, and password-manager apps; redacts OTP, CVV/PIN, card numbers, UPI IDs, PAN, Aadhaar, SSN, and secret tokens
 
           Install: download \`freefall-android-debug.apk\` on your Android phone, allow \"Install unknown apps\" for your browser or Files app, and open it."

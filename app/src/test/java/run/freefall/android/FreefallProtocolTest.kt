@@ -6,14 +6,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 import run.freefall.android.protocol.AXElement
-import run.freefall.android.protocol.BrainWebSocketClient
 import run.freefall.android.protocol.MediaCodec
 import run.freefall.android.protocol.MediaKind
 
 class FreefallProtocolTest {
     @Test
     fun mediaFrameMatchesPythonStructPackLayout() {
-        // Matches clients/core/src/media.rs: struct.pack(">BdI", 1, 0.5, 17)
         val payload = "jpeg".toByteArray(Charsets.UTF_8)
         val encoded = MediaCodec.encode(MediaKind.SCREEN_FRAME, 0.5, 17L, payload)
         val expectedHeader = byteArrayOf(
@@ -54,17 +52,5 @@ class FreefallProtocolTest {
         assertFalse(json.has("title"))
         assertFalse(json.has("value"))
         assertNull(json.opt("label"))
-    }
-
-    @Test
-    fun brainUrlNormalizationAppendsSessionPath() {
-        assertEquals(
-            "ws://192.168.1.42:8765/v1/session",
-            BrainWebSocketClient.normalizeUrl("192.168.1.42:8765")
-        )
-        assertEquals(
-            "wss://brain.example.com/v1/session",
-            BrainWebSocketClient.normalizeUrl("wss://brain.example.com/v1/session")
-        )
     }
 }

@@ -11,8 +11,8 @@ android {
         applicationId = "run.freefall.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.3.0-android.1"
+        versionCode = 2
+        versionName = "0.3.0-android.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -54,10 +54,7 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.2.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
-    implementation("androidx.security:security-crypto:1.1.0-alpha06")
-
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
