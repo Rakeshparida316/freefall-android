@@ -22,31 +22,46 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.8'
 
       - name: Install Android SDK 35
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: |
+          SDKMANAGER="$(ls -1 "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n1)"
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Run unit tests and assemble debug APK
         run: gradle testDebugUnitTest assembleDebug --no-daemon
+
+      - name: Prepare APK and checksum
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk freefall-android-debug.apk
+          sha256sum freefall-android-debug.apk > SHA256SUMS.txt
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: freefall-android-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            freefall-android-debug.apk
+            SHA256SUMS.txt
 
-      - name: Attach APK to GitHub Release on tag
+      - name: Publish APK to GitHub Release on tag
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk freefall-android-debug.apk
-          gh release upload "${GITHUB_REF_NAME}" freefall-android-debug.apk --clobber || \
-          gh release create "${GITHUB_REF_NAME}" freefall-android-debug.apk --title "Freefall Android ${GITHUB_REF_NAME}" --generate-notes
+          gh release upload "${GITHUB_REF_NAME}" freefall-android-debug.apk SHA256SUMS.txt --clobber || \
+          gh release create "${GITHUB_REF_NAME}" freefall-android-debug.apk SHA256SUMS.txt \
+            --title "Freefall Android ${GITHUB_REF_NAME}" \
+            --notes "Signed debug APK for Android (minSdk 26 / Android 8.0+, targetSdk 35).
+
+          Includes:
+          - **Standalone On-Phone mode** (offline Demo + Gemini / OpenAI / OpenRouter with Android Keystore encryption)
+          - **Freefall Brain WebSocket v1 client** (\`ws://<host>:8765/v1/session\` + \`>BdI\` binary media framing)
+          - **Accessibility, MediaProjection screen capture, Voice I/O, and floating HUD overlay**
+
+          Install: download \`freefall-android-debug.apk\` on your Android phone, allow \"Install unknown apps\" for your browser or Files app, and open it."
